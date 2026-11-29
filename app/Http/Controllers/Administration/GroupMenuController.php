@@ -169,7 +169,7 @@ class GroupMenuController extends Controller
         $menus = Menu::from(DB::raw($cteSql))
                 ->leftJoin('group_menu_dt as dt', function ($join) use ($id) {
                     $join->on('menu_hierarchy.id', '=', 'dt.menu_id')
-                        ->where('dt.gm_id', '=', $id);
+                ->where('dt.gm_id', '=', $id);
                         })
                 ->select(
                     'menu_hierarchy.id',

@@ -99,10 +99,10 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <input type="checkbox" 
-                                        name="details[{{ $index }}][is_updated]" 
+                                        name="details[{{ $index }}][is_update]" 
                                         value="1" 
                                         data-perm="updated"
-                                        {{ $item->is_updated ? 'checked' : '' }}
+                                        {{ $item->is_update ? 'checked' : '' }}
                                         class="perm-checkbox w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer">
                                 </td>
                                 <td class="py-3 px-4 text-center">
