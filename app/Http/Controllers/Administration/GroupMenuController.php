@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Http\Controllers\Controller; // Wajib ditambahkan karena pindah sub-folder
+use App\Models\GroupMenuDt;
 use App\Models\GroupMenuHd;
 use App\Models\Menu;
 use Illuminate\Http\Request;
@@ -234,4 +235,16 @@ class GroupMenuController extends Controller
         }
     }
 
+    public function destroy(Request $request, $id)
+    {
+        $header = GroupMenuHd::findOrFail($id);
+        $header->delete();
+
+        $detailData = GroupMenuDt::findOrFail( $id);
+        $detailData->delete();
+    
+        // $menu->delete();
+
+        return redirect()->route('administration.menu.index')->with('success', 'GroupMenu berhasil dihapus.');
+    }
 }

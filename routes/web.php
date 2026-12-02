@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Master\AssetController; 
 use App\http\Controllers\Administration\MenuController;
 use App\http\Controllers\Administration\GroupMenuController;
+use App\http\Controllers\Administration\userprofileController;
 
 
 Route::get('/', function () {
@@ -26,6 +27,8 @@ Route::middleware('auth')->group(function () {
     // Route::get('/aset', [AssetController::class, 'index'])->name('aset.index');
     
     Route::resource('master/aset', AssetController::class)->names('aset');
+
+    Route::resource('administration/userprofile', userprofileController::class)->names('userprofile');
 
     Route::resource('administration/menu', MenuController::class)->names('menu');
 

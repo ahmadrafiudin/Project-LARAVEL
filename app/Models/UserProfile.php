@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class UserProfile extends Model
 {
     use HasFactory;
-    protected $table = 'user';
+    protected $table = 'users';
 
     protected $fillable = [
+            'user_code',
             'name', 
             'email', 
             'password',
