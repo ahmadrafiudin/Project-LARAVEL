@@ -87,7 +87,7 @@
             </button>
             
             <div id="menu-transaction" class="{{ request()->is('transaction*') ? '' : 'hidden' }} mt-1 ml-4 pl-3 border-l-2 border-yellow-400/50 space-y-1">                
-                <a href="#" class="block px-3 py-2 text-xs text-blue-200 rounded hover:bg-[#0d3270] hover:text-yellow-300 transition">▸ Purchase Request</a>
+                <a href="{{ route('purchaserequest.index') }}" class="block px-3 py-2 text-xs text-blue-200 rounded hover:bg-[#0d3270] hover:text-yellow-300 transition">▸ Purchase Request</a>
                 <a href="#" class="block px-3 py-2 text-xs text-blue-200 rounded hover:bg-[#0d3270] hover:text-yellow-300 transition">▸ Purchase Order</a>
                 <a href="#" class="block px-3 py-2 text-xs text-blue-200 rounded hover:bg-[#0d3270] hover:text-yellow-300 transition">▸ Payment Request</a>
                 <a href="#" class="block px-3 py-2 text-xs text-blue-200 rounded hover:bg-[#0d3270] hover:text-yellow-300 transition">▸ Receive Order</a>
