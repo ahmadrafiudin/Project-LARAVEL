@@ -38,6 +38,9 @@ Route::middleware('auth')->group(function () {
 
     // Route Transaction Menu
     Route::resource('transaction/purchaserequest', PurchaseRequestController::class)->names('purchaserequest');
+    //Route function dari javaScript
+    Route::get('/get-asset/{kategori}', [PurchaseRequestController::class, 'getAssetbyKategori'])->name('asset.byKategori');
+
 
 });
 

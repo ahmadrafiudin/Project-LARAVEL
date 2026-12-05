@@ -18,6 +18,7 @@ class Asset extends Model
         'harga',
         'kondisi',
         'keterangan',
+        'is_active',
         'created_by',
         'updated_by',
     ];

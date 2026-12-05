@@ -11,7 +11,6 @@ use App\Models\PurchaseRequestDt;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 
 
 class PurchaseRequestController extends Controller
@@ -35,11 +34,34 @@ class PurchaseRequestController extends Controller
 
     public function create()
     {
-        $Assets = Asset::where('is_active','=',1)
-                        ->orderBy('id','desc')
-                        ->select('id','kode_aset','nama_aset' );
+        $Assets = Asset::where('is_active','=', 1)
+                    ->orderBy('id', 'asc')
+                    ->select('id', 'kode_aset', 'nama_aset', 'kategori')
+                    ->get();
 
-        return view('transaction.purchaserequest.create', compact('Assets'));
+        $kategoris = [
+            'Elektronik & IT',
+            'Furnitur Kantor',
+            'Kendaraan',
+            'Mesin & Peralatan',
+        ];
+                        
+
+        return view('transaction.purchaserequest.create', compact('kategoris','Assets'));
+    }
+
+    public function getAssetbyKategori($kategori)
+    {
+        $listasset = Asset::where('Kategori','=',$kategori)
+                        ->where('is_active','=',1)
+                        ->orderBy('id','asc')
+                        ->get();
+
+        return response()->json([
+                'status' => 'success',
+                'message' => 'Get Data Success',
+                'data' => $listasset
+            ]);
     }
 
 }
