@@ -68,7 +68,7 @@
                     <thead>
                         <tr class="bg-[#031026] text-yellow-400 text-xs uppercase tracking-wider">
                             <td class="py-3 px-4">
-                                <input type="checkbox" id="chkAll"  
+                                <input type="checkbox" id="chkAll"  onclick="toggleAllAssets(this)"
                                     class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
                             </td>
                             <td class="py-3 px-4">Item Code</td>
@@ -120,6 +120,16 @@
 
 
     <script>
+        const existingCodes = new Set();
+
+
+        async function toggleAllAssets(source) {
+            const checkboxes = document.querySelectorAll("#bdy_listasset input[type='checkbox']");
+            checkboxes.forEach(cb => {
+                cb.checked = source.checked;
+            });
+        }
+
         async function GetAsset()
         {
             var CatSelected = document.getElementById("kategori_id").value;
@@ -158,7 +168,7 @@
                                 rows += `
                                     <tr class="border-b border-slate-200 hover:bg-slate-50 text-sm">
                                         <td class="py-3 px-4">
-                                            <input type="checkbox" id="chk_${item.id}"  
+                                            <input type="checkbox" id="chk_${item.id}" value="${item.id}"  
                                                 class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
                                         </td>
                                         <td class="py-3 px-4">${item.kode_aset}</td>
@@ -187,9 +197,8 @@
                     });
         }
 
-        function AddList()
+        async function AddList()
         {
-            
             const sourceTbody = document.getElementById("bdy_listasset");
             const finalTbody = document.getElementById("bdy_finalAsset");
             const rows = sourceTbody.querySelectorAll("tr");
@@ -201,45 +210,66 @@
             }
 
             // Kumpulkan Item Code yang sudah ada di tabel final agar tidak ganda
-            const existingCodes = new Set();
+            // const existingCodes = new Set();
             finalTbody.querySelectorAll("tr").forEach(row => {
                 const codeCell = row.cells[0];
                 if (codeCell) {
-                    existingCodes.add(codeCell.textContent.trim());
+                    existingCodes.add(codeCell.textContent.trim().toUpperCase());
                 }
             });
 
             let addedCount = 0;
-
+            let checkedCount = 0; // <-- BARIS INI WAJIB ADA DI SINI
+            
             rows.forEach(row => {
                 // alert('Cek lagi');
                 const cells = row.querySelectorAll("td");
-                if (cells.length < 5) return;
+                if (cells.length < 4) return;
 
-                const itemCode = cells[0].textContent.trim();
-                const itemName = cells[1].textContent.trim();
-                const qty = cells[2].textContent.trim();
+                const checkbox = cells[0].querySelector("input[type='checkbox']");
+                if (checkbox && !checkbox.checked) {
+                    return;
+                }
+                checkedCount++; 
+
+                const itemId = checkbox.value; 
+                const itemCode = cells[1].textContent.trim().toUpperCase();
+                const itemName = cells[2].textContent.trim();
+                // const qty = cells[2].textContent.trim();
                 const unitPrice = cells[3].textContent.trim();
-                const totalAmount = cells[4].textContent.trim();
+                const totalAmount = cells[3].textContent.trim();
 
-                console.log('itemcode' + itemCode);
+                console.log('itemcode : ' + itemCode);
 
                 // Lewati jika item_code sudah ada di tabel final
                 if (existingCodes.has(itemCode)) {
+                    alert('Gagal menambahkan! Kode aset berikut sudah ada di dalam list')
                     return;
                 }
+
+                // Bersihkan format angka (jika ada titik/koma/Rp) untuk perhitungan
+                const numericPrice = parseFloat(unitPrice.replace(/[^0-9.-]+/g, "")) || 0;
+                const rowNumber = finalTbody.querySelectorAll("tr").length + 1;
 
                 // Buat baris baru untuk tabel final
                 const newRow = document.createElement("tr");
                 newRow.className = "border-b border-slate-200 hover:bg-slate-50 text-sm";
                 newRow.innerHTML = `
+                    <td class="py-3 px-4 row-number">${rowNumber}
+                        <input type="hidden" name="details[${rowNumber}]" value="${itemId}">
+                    </td>
                     <td class="py-3 px-4">${itemCode}</td>
                     <td class="py-3 px-4">${itemName}</td>
-                    <td class="py-3 px-4">${qty}</td>
+                    <td class="py-3 px-4">
+                        <input type="number" value="1" min="1" 
+                            data-price="${numericPrice}" id="qty_${itemId}"
+                            oninput="updateRowAmount(this)"
+                            class="w-20 px-2 py-1 border border-slate-300 rounded text-center focus:outline-none focus:border-blue-500" />
+                    </td>
                     <td class="py-3 px-4">${unitPrice}</td>
-                    <td class="py-3 px-4 font-semibold">${totalAmount}</td>
+                    <td class="py-3 px-4 font-semibold row-amount">${totalAmount}</td>
                     <td class="py-3 px-4 text-center">
-                        <button type="button" onclick="this.closest('tr').remove()" 
+                        <button type="button" onclick="removeFinalRow(this)" 
                             class="text-red-600 hover:text-red-800 text-xs font-semibold">
                             Hapus
                         </button>
@@ -251,10 +281,81 @@
                 addedCount++;
             });
 
-            if (addedCount === 0) {
-                alert("Semua item dari daftar tersebut sudah ada di tabel final.");
+            if (checkedCount === 0) {
+                alert("Silakan centang minimal satu item terlebih dahulu!");
+            } else if (addedCount === 0) {
+                alert("Semua item yang dipilih sudah ada di tabel final.");
+            } 
+            
+            // 1. Kosongkan isi tabel sumber
+            sourceTbody.innerHTML = "";
+
+            // 2. Hilangkan centang pada checkbox header (#chkAll) jika ada
+            const chkAll = document.getElementById("chkAll");
+            if (chkAll) {
+                chkAll.checked = false;
             }
 
+            // 3. Reset dropdown kategori ke pilihan pertama (sesuaikan ID-nya)
+            const categoryDropdown = document.getElementById("kategori_id");
+            if (categoryDropdown) {
+                categoryDropdown.selectedIndex = 0; // Atau categoryDropdown.value = "";
+            }
+        
+
         }
+    
+        function updateRowAmount(inputElement) {
+            const row = inputElement.closest("tr");
+            if (!row) return;
+
+            // 1. Ambil nilai Qty (jika kosong atau minus, anggap 0)
+            let qty = parseFloat(inputElement.value);
+            if (isNaN(qty) || qty < 0) {
+                qty = 0;
+            }
+
+            const priceText = row.cells[4].textContent.trim();
+            const unitPrice = parseInt(priceText.replace(/\D/g, ""), 10) || 0;
+            console.log('cek 2 : ', unitPrice);
+
+            // 3. Rumus: Amount = Qty * Unit Price
+            const amount = qty * unitPrice;
+
+            // 4. Tampilkan hasil ke kolom Amount (kolom ke-6 / kelas .row-amount)
+            const amountCell = row.querySelector(".row-amount") || row.cells[5];
+            if (amountCell) {
+                // Format ke pemisah ribuan Indonesia (contoh: 1.500.000)
+                amountCell.textContent = amount.toLocaleString("id-ID");
+            }
+        }
+
+        function removeFinalRow(buttonElement) {
+            // 1. Cari elemen baris (tr) dari tombol yang diklik
+            const row = buttonElement.closest("tr");
+            if (!row) return;
+
+            const itemCode = row.cells[1] ? row.cells[1].textContent.trim().toUpperCase() : "";
+            if (itemCode) {
+                existingCodes.delete(itemCode);
+            }
+
+            // 2. Simpan referensi ke tbody sebelum baris dihapus
+            const tbody = row.parentElement;
+
+            // 3. Hapus baris tersebut dari tabel
+            row.remove();
+
+            // 4. Urutkan kembali nomor pada kolom pertama (No)
+            if (tbody) {
+                const remainingRows = tbody.querySelectorAll("tr");
+                remainingRows.forEach((tr, index) => {
+                    if (tr.cells[0]) {
+                        tr.cells[0].textContent = index + 1;
+                    }
+                });
+            }
+        }
+
     </script>
 </x-app-layout>
