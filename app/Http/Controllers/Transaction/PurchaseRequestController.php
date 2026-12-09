@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Asset;
+use App\Models\Supplier;
+use App\Models\Category;
 use App\Models\PurchaseRequestHd;
 use App\Models\PurchaseRequestDt;
 
@@ -40,15 +42,16 @@ class PurchaseRequestController extends Controller
                     ->select('id', 'kode_aset', 'nama_aset', 'kategori')
                     ->get();
 
-        $kategoris = [
-            'Elektronik & IT',
-            'Furnitur Kantor',
-            'Kendaraan',
-            'Mesin & Peralatan',
-        ];
+        $kategoris = Category::where('is_active', 1)
+                    ->orderBy('cat_name', 'asc')
+                    ->pluck('cat_name', 'id');
+
+        $suppliers = Supplier::where('is_active', 1)
+                    ->orderBy('supplier_name', 'asc')
+                    ->pluck('supplier_name', 'id');
                         
 
-        return view('transaction.purchaserequest.create', compact('kategoris','Assets'));
+        return view('transaction.purchaserequest.create', compact('kategoris','suppliers'));
     }
 
     public function store(Request $request)
@@ -87,9 +90,9 @@ class PurchaseRequestController extends Controller
                     $item_amount = $item['item_price'] * $item['qty'];
 
                     $detaildata[] = [
-                        'item_id'           => $item['itemId'],
-                        'item_description'  => $item['itemName'],
-                        'item_price'        => $item['unitPrice'],
+                        'item_id'           => $item['item_id'],
+                        'item_description'  => $item['item_description'],
+                        'item_price'        => $item['item_price'],
                         'qty'               => $item['qty'],
                         'item_amount'       => $item['totalAmount'],
                         'created_by'        => $userId,
