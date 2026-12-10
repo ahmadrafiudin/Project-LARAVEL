@@ -46,8 +46,10 @@
                     <tr class="bg-[#031026] text-yellow-400 text-xs uppercase tracking-wider">
                         <th class="py-3 px-4">No</th>
                         <th class="py-3 px-4">Purchase No</th>
+                        <th class="py-3 px-4">Purchase Date</th>
                         <th class="py-3 px-4">Description</th>
                         <th class="py-3 px-4">Total Amount</th>
+                        <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4">Created Date</th>                        
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -57,11 +59,13 @@
                         <tr class="hover:bg-blue-50/50 transition">
                             <td class="py-3 px-4 text-slate-500">{{ $PurchaseRequests->firstItem() + $index }}</td>
                             <td class="py-3 px-4 font-medium text-slate-800">{{ $item->purch_no }}</td>
-                            <td class="py-3 px-4 font-medium text-slate-800">{{ $item->description }}</td>
-                            <td class="py-3 px-4 font-medium text-slate-800">{{ $item->total_amount }}</td>
-                            <td class="py-3 px-4 text-slate-600">
-                                {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y') : 'h m s' }}
+                            <td class="py-3 px-4 font-medium text-slate-800">
+                                {{ $item->purch_date ? \Carbon\Carbon::parse($item->purch_date)->format('d M Y') : 'h m s' }}
                             </td>
+                            <td class="py-3 px-4 font-medium text-slate-800">{{ $item->description }}</td>
+                            <td class="py-3 px-4 font-medium text-slate-800">{{ number_format($item->total_amount ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-3 px-4 font-medium text-slate-800">{{ $item->status }}</td>
+                            <td class="py-3 px-4 text-slate-600">{{ $item->created_at }}</td>
                             <td class="py-3 px-4 text-center">
                                 <div class="inline-flex space-x-1.5">
                                     <!-- Tombol Detail (Read) -->

@@ -37,11 +37,6 @@ class PurchaseRequestController extends Controller
 
     public function create()
     {
-        $Assets = Asset::where('is_active','=', 1)
-                    ->orderBy('id', 'asc')
-                    ->select('id', 'kode_aset', 'nama_aset', 'kategori')
-                    ->get();
-
         $kategoris = Category::where('is_active', 1)
                     ->orderBy('cat_name', 'asc')
                     ->pluck('cat_name', 'id');
@@ -56,11 +51,17 @@ class PurchaseRequestController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'description'   => 'required|string',
-            'total_amount'  => 'required|decimal',
-            'details'   => 'required|array|min:1',
+         $request->validate([
+            'description'                => 'required|string',
+            'total_amount'               => 'required|numeric|min:0',
+            'details'                    => 'required|array|min:1',
+            'details.*.item_description' => 'required|string',
+            'details.*.item_price'       => 'required|numeric|min:0',
+            'details.*.qty'              => 'required|integer|min:1',
+        ], [
+            'details.required' => 'Minimal harus ada 1 item produk di dalam List Purchase Detail.',
         ]);
+    
 
         try{
             DB::transaction(function () use ($request) {
@@ -71,6 +72,7 @@ class PurchaseRequestController extends Controller
                 $prefix   = date('ym') . '/PUR/'; // Menghasilkan "2611/PUR/"
                 $sequence = str_pad($nextId, 6, '0', STR_PAD_LEFT); // Menghasilkan "000001"
                 $purch_no = $prefix . $sequence;
+                $purch_date = now()->format('Y-m-d');
 
                 $grandTotal = 0;
                 foreach ($request->details as $item) {
@@ -81,6 +83,7 @@ class PurchaseRequestController extends Controller
                     'purch_no'      => $purch_no,
                     'description'   => $request->description,
                     'total_amount'  => $grandTotal,
+                    'status'        => 'Request',
                     'is_active'     => $request->is_active ?? 1,
                     'created_by'    => $userId,
                 ]);
@@ -88,13 +91,13 @@ class PurchaseRequestController extends Controller
                 $detaildata = [];
                 foreach ($request->details as $item) {
                     $item_amount = $item['item_price'] * $item['qty'];
-
+                    $sekarang = now()->format('Y-m-d:H:i:s');
                     $detaildata[] = [
                         'item_id'           => $item['item_id'],
                         'item_description'  => $item['item_description'],
                         'item_price'        => $item['item_price'],
                         'qty'               => $item['qty'],
-                        'item_amount'       => $item['totalAmount'],
+                        'item_amount'       => $item_amount,
                         'created_by'        => $userId,
                     ];
                 }

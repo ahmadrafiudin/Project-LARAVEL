@@ -14,6 +14,7 @@ class PurchaseRequestHd extends Model
             'purch_no', 
             'description', 
             'total_amount',
+            'status',
             'is_active',
             'created_by',
             'updated_by',
