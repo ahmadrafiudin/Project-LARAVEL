@@ -13,6 +13,7 @@ class PurchaseRequestDt extends Model
     protected $fillable = [
             'purch_id', 
             'item_id',
+            'cat_id',
             'item_description', 
             'item_price',
             'qty',

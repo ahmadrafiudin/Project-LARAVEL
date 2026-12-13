@@ -12,6 +12,7 @@ class PurchaseRequestHd extends Model
 
     protected $fillable = [
             'purch_no', 
+            'supplier_id',
             'description', 
             'total_amount',
             'status',
