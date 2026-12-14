@@ -133,7 +133,7 @@ class PurchaseRequestController extends Controller
                           ->select(
                             'tr_purchaserequisition_dt.*',
                             'tr_purchaserequisition_dt.id as detail_id', // Mencegah ID tertimpa
-                            'category.cat_name as category_name',
+                            'category.cat_name as cat_name',
                             'supplier.supplier_name as supplier_name'
                           )
                           ->get();
@@ -176,7 +176,7 @@ class PurchaseRequestController extends Controller
 
             // Hitung ulang Grand Total di sisi server
             $grandTotal = 0;
-            foreach ($request->items as $item) {
+            foreach ($request->details as $item) {
                 $grandTotal += ($item['qty'] * $item['item_price']);
             }
 
@@ -194,27 +194,29 @@ class PurchaseRequestController extends Controller
 
             // 4. Masukkan ulang daftar detail yang terbaru
             $detailData = [];
-            foreach ($request->items as $item) {
+            foreach ($request->details as $item) {
                 $item_amount = $item['item_price'] * $item['qty'];
                 $detailData[] = [
-                        'item_id'           => $item['item_id'],
-                        'cat_id'            => $item['category_id'],
+                        'purch_id'          => $id,  
+                        'item_id'           => $item['item_id'] ?? 0,
+                        'cat_id'            => $item['category_id'] ?? null,
                         'item_description'  => $item['item_description'],
                         'item_price'        => $item['item_price'],
                         'qty'               => $item['qty'],
                         'item_amount'       => $item_amount,
                         'created_by'        => Auth::id(),
+                        'created_at'        => now(),
+                        'updated_at'        => now(),
                 ];
             }
-            $existingHeader->details()->createMany($detailData); 
-            // DB::table('tr_purchaserequisition_dt')->insert($detailData);
+            DB::table('tr_purchaserequisition_dt')->insert($detailData);
 
             DB::commit();
 
             return response()->json([
                 'status'       => 'success',
                 'message'      => 'Data pembelian aset berhasil diperbarui!',
-                'redirect_url' => route('transaction.purchaserequest.index') // Sesuaikan nama route index Anda
+                'redirect_url' => route('purchaserequest.index') // Sesuaikan nama route index Anda
             ]);
 
         } catch (\Exception $e) {

@@ -87,9 +87,9 @@
     </x-slot>
 
     <div class="w-full bg-white p-6 rounded-xl shadow-sm border-t-4 border-yellow-400">
-        <form action="{{ route('purchaserequest.update',$PurchaseRequestHd->id) }}" method="POST" class="space-y-4">
-            
+        <form action="{{ route('purchaserequest.update',$PurchaseRequestHd->id) }}" method="POST" class="space-y-4">     
             @csrf
+            @method('PUT')
             {{-- Tampilkan semua error validasi atau pesan catch dari Controller --}}
             @if ($errors->any())
                 <div class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border border-red-300">
@@ -171,30 +171,28 @@
                         <!-- Data akan ditambahkan lewat JavaScript -->
                          @forelse ($PurchaseDetail as $index => $item)
                             @php
+                                $cat_name =  old('details.' . $item->detail_id . '.cat_id', $item->cat_name);                                
+                                $cat_id =  old('details.' . $item->detail_id . '.cat_id', $item->cat_id);                                
                                 $supplier_name =  old('details.' . $item->detail_id . '.supplier_id', $item->supplier_name);
+                                $supplier_id =  old('details.' . $item->detail_id . '.supplier_id', $item->supplier_id);
+
                                 $unitPrice = old('details.' . $item->detail_id . '.item_price' , $item->item_price );
                                 $qty = old('details.' .  $item->detail_id . '.qty' , $item->qty);
                                 $itemamount = old('details.' . $item->detail_id . '.item_amount' , $item->item_amount );
                             @endphp
                             <tr>
                                 <td>
-                                    <input type="text" name="details[${item->detail_id}][item_description]" 
+                                    <input type="text" name="details[{{$item->detail_id}}][item_description]" 
                                         value="{{ old('details.' . $item->detail_id . '.item_description' , $item->item_description ?? '') }}" 
                                         class="w-full min-w-[160px] px-2.5 py-1.5 border border-slate-300 rounded-md text-sm" required />
                                 </td>
                                 <td>
-                                    <select name="details[{{ $item->detail_id }}][cat_id]" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-sm">
-                                        <option value="">-- Pilih Kategori --</option>
-                                        @foreach ($kategoris as $id => $cat_name)
-                                            <option value="{{ $id }}" {{ old('details.' . $item->detail_id . '.cat_id', $item->cat_id) == $id ? 'selected' : '' }}>
-                                                {{ $cat_name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <span class="font-medium text-slate-700">{{ $cat_name }}</span>
+                                    <input type="hidden" name="details[{{ $item->detail_id }}][category_id]" value="{{ $cat_id }}" /> 
                                 </td>
                                 <td>
                                     <span class="font-medium text-slate-700">{{ $supplier_name }}</span>
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][supplier_id]" value="{{ old('details.' . $item->supplier_id) }}" />
+                                    <input type="hidden" name="details[{{ $item->detail_id }}][supplier_id]" value="{{ $supplier_id }}" />
                                 </td>
                                 <td>
                                     <input type="text" inputmode="numeric"  value="{{ is_numeric($unitPrice) ? number_format((float) $unitPrice, 0, ',', '.') : '' }}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
@@ -204,9 +202,8 @@
                                     <input type="number" name="details[{{ $item->detail_id }}][qty]" value="{{ $qty }}" min="1" class="input-qty w-20 px-2 py-1 border border-slate-300 rounded text-sm text-center" required />
                                 </td>
                                 <td>
-                                    <input type="text" inputmode="numeric"  value="{{ is_numeric($itemamount) ? number_format((float) $itemamount, 0, ',', '.') : '' }}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][item_amount]" class="input-harga" value="{{ $itemamount }}" />
-
+                                    <span class="label-total font-semibold text-slate-700">{{ is_numeric($itemamount) ? number_format((float) $itemamount, 0, ',', '.') : '' }}</span>
+                                    <input type="hidden" name="details[{{ $item->detail_id }}][item_amount]" class="input-total" value="{{ $itemamount }}" />
                                 </td>
                                 <td>
                                     <button type="button" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>
@@ -241,7 +238,7 @@
                 <button type="submit" class="px-6 py-2.5 bg-[#031026] hover:bg-[#0a2963] text-yellow-400 text-xs font-bold uppercase tracking-wider rounded-lg shadow transition">
                     Simpan Data Menu
                 </button>
-                <a href="{{ route('groupmenu.index') }}" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold uppercase rounded-lg">
+                <a href="{{ route('purchaserequest.index') }}" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold uppercase rounded-lg">
                     Batal
                 </a>
             </div>
