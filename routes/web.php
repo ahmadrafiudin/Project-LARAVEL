@@ -7,6 +7,8 @@ use App\http\Controllers\Administration\MenuController;
 use App\http\Controllers\Administration\GroupMenuController;
 use App\http\Controllers\Administration\userprofileController;
 use App\Http\Controllers\Transaction\PurchaseRequestController;
+use App\Http\Controllers\Transaction\PurchaseOrderController;
+
 
 
 Route::get('/', function () {
@@ -40,6 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('transaction/purchaserequest', PurchaseRequestController::class)->names('purchaserequest');
     //Route function dari javaScript
     Route::get('/get-asset/{kategori}', [PurchaseRequestController::class, 'getAssetbyKategori'])->name('asset.byKategori');
+
+    Route::resource('transaction/purchaseorder', PurchaseOrderController::class)->names('purchaseorder');
+    Route::get('/get-purchaseorder/{supplier}', [PurchaseOrderController::class, 'getListOrderbySupplier'])->name('Order.bySupplier');
 
 
 });

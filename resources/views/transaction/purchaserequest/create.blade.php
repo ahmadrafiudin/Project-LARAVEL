@@ -79,7 +79,7 @@
     <x-slot name="header">
         <h2 class="text-xl font-extrabold text-[#031026] flex items-center">
             <span class="w-2 h-6 bg-yellow-400 mr-3 rounded-sm"></span>
-            Tambah Data Group Menu Baru
+            Tambah Data Purchase Request Baru
         </h2>
         <a href="{{ route('purchaserequest.index') }}" class="text-xs font-bold text-[#082454] hover:underline">
             ← Kembali ke Daftar
