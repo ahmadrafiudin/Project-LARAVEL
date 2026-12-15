@@ -26,7 +26,7 @@ class PurchaseOrderController extends Controller
         {
             $search = $request->search;
             $query = $query->where("search","like","%". $search ."%")
-                        ->orWhere("","like","%". $search ."%");
+                            ->orWhere("","like","%". $search ."%");
         }
         $PurchaseOrders = $query->orderBy("created_at","desc")
                             ->paginate(25)
@@ -55,12 +55,80 @@ class PurchaseOrderController extends Controller
                                     )
                             ->get();
         
-
         return view('transaction.purchaseorder.create', compact('Suppliers','PurchaseRequest'));
     }
 
     public function store(Request $request)
     {
+         $request->validate([
+            'description'                => 'required|string',
+            'total_amount'               => 'required|numeric|min:0',
+            'details'                    => 'required|array|min:1',
+            'details.*.item_description' => 'required|string',
+            'details.*.item_price'       => 'required|numeric|min:0',
+            'details.*.qty'              => 'required|integer|min:1',
+        ], [
+            'details.required' => 'Minimal harus ada 1 item produk di dalam List Purchase Detail.',
+        ]);
+    
+
+        try{
+            DB::transaction(function () use ($request) {
+                $userId = Auth::id() ?? 1;
+
+                // $tableStatus = DB::select("SHOW TABLE STATUS LIKE 'tr_purchaserequisition_hd'");
+                // $nextId      = $tableStatus[0]->Auto_increment ?? 1;
+
+                $prefix   = date('ym') . '/PO/'; // Menghasilkan "2611/PUR/"
+                $lastRecord = DB::table('tr_purchaseorder_hd')
+                        ->where('po_no', 'like', $prefix . '%')
+                        ->orderBy('po_no', 'desc')
+                        ->lockForUpdate()
+                        ->first();
+                $lastSequence = $lastRecord ? (int) substr($lastRecord->purch_no, -6) : 0;
+                $nextId      = $lastSequence + 1;
+                $sequence = str_pad($nextId, 6, '0', STR_PAD_LEFT); // Menghasilkan "000001"
+                $po_no = $prefix . $sequence;
+                $po_date = now()->format('Y-m-d');
+
+                $grandTotal = 0;
+                foreach ($request->details as $item) {
+                    $grandTotal += ($item['qty'] * $item['item_price']);
+                }
+
+                $header = PurchaseOrderHd::create([
+                    'po_no'      => $po_no,
+                    'supplier_id'   => $request->supplier_id,
+                    'description'   => $request->description,
+                    'total_amount'  => $grandTotal,
+                    'status'        => 'Request',
+                    'is_active'     => $request->is_active ?? 1,
+                    'created_by'    => $userId,
+                ]);
+
+                $detaildata = [];
+                foreach ($request->details as $item) {
+                    $item_amount = $item['item_price'] * $item['qty'];
+                    $sekarang = now()->format('Y-m-d:H:i:s');
+                    $detaildata[] = [
+                        'po_id'           => $item['po_id'],
+                        'item_id'           => $item['item_id'],
+                        'cat_id'            => $item['category_id'],
+                        'item_description'  => $item['item_description'],
+                        'item_price'        => $item['item_price'],
+                        'qty'               => $item['qty'],
+                        'item_amount'       => $item_amount,
+                        'created_by'        => $userId,
+                    ];
+                }
+                // C. Simpan semua detail sekaligus (otomatis mengisi gm_id)
+                $header->details()->createMany($detaildata);                
+            });
+            return redirect()->route('purchaseorder.index')->with('success', 'Data Purchase Order berhasil disimpan!');
+
+        } catch(\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal menyimpan data: ' . $e->getMessage());
+        }
 
     }
 

@@ -175,7 +175,7 @@
                 <button type="submit" class="px-6 py-2.5 bg-[#031026] hover:bg-[#0a2963] text-yellow-400 text-xs font-bold uppercase tracking-wider rounded-lg shadow transition">
                     Simpan Data Menu
                 </button>
-                <a href="{{ route('groupmenu.index') }}" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold uppercase rounded-lg">
+                <a href="{{ route('purchaseorder.index') }}" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold uppercase rounded-lg">
                     Batal
                 </a>
             </div>
@@ -195,55 +195,7 @@
             // //         { orderable: false, targets: 6 } // Matikan sorting di kolom Action
             // //     ]
             // // });
-
-            // 2. Fungsi untuk menambah satu baris baru
-            window.tambahBarisProduk = function(data={}) {
-            // function tambahBarisProduk (data) {
-                let unitPrice   = parseFloat(data.unitPrice) || 0;
-                // Hitung total otomatis jika belum dihitung
-                let totalAmount = data.unitPrice * data.qty;
-                // Format angka ke Rupiah (opsional, agar tampilan rapi)
-                let formatAngka = (angka) => new Intl.NumberFormat('id-ID').format(angka);
-
-                let kategoriId   = $('#kategori_id').val();
-                let kategoriNama = $('#kategori_id option:selected').text().trim();
-                
-                let supplierId   = $('#supplier_id').val();
-                let supplierNama = $('#supplier_id option:selected').text().trim();
-
-                let idx = rowIndex++; 
-
-                // Tambahkan baris ke DataTable
-                table.row.add([
-                    `<input type="text" name="details[${idx}][item_description]" value="${data.namaProduk || ''}" class="w-full min-w-[160px] px-2.5 py-1.5 border border-slate-300 rounded-md text-sm" required />
-                     <input type="hidden" name="details[${idx}][item_id]" value="${data.itemId || 0}" /> `,
-                    `<span class="font-medium text-slate-700">${kategoriNama}</span>
-                     <input type="hidden" name="details[${idx}][category_id]" value="${kategoriId}" /> `,
-                    `<span class="font-medium text-slate-700">${supplierNama}</span>
-                     <input type="hidden" name="details[${idx}][supplier_id]" value="${supplierId}" /> `,
-                    `<input type="text" inputmode="numeric"  value="${formatAngka(unitPrice)}"  class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
-                     <input type="hidden" name="details[${idx}][item_price]" class="input-harga" value="${unitPrice}" />`,
-                    `<input type="number" name="details[${idx}][qty]" value="${data.qty}" min="1" class="input-qty w-20 px-2 py-1 border border-slate-300 rounded text-sm text-center" required />`,
-                    `<span class="label-total font-semibold text-slate-700">${formatAngka(totalAmount)}</span>
-                     <input type="hidden" name="details[${idx}][item_amount]" class="input-total" value="${formatAngka(totalAmount)}">`,
-                    `<button type="button" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>`
-                ]).draw(false); // draw(false) agar posisi halaman (pagination) tidak ter-reset
-            
-                hitungGrandTotal(); 
-            };
-
-            window.AddRowList = function() {
-                let itemBaru = {
-                    namaProduk: $('#description').val(), // atau teks dari <select>
-                    kategori: $('#kategori_id option:selected').text().trim(),
-                    supplier: $('#supplier_nama').val(),
-                    unitPrice: parseFloat($('#unit_price').val()) || 0,
-                    qty: parseInt($('#qty').val()) || 1
-                };
-
-                tambahBarisProduk(itemBaru);
-            }
-
+           
             window.hitungGrandTotal = function() {
                 let grandTotal = 0;
                 // // let table = $('#tabel-produk').DataTable();
@@ -352,13 +304,33 @@
                                             <input type="checkbox" id="chk_${item.detail_id}" value="${item.detail_id}"  
                                                 class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
                                         </td>
-                                        <td class="py-3 px-4">${item.purch_no}</td>
-                                        <td class="py-3 px-4">${item.item_description}</td>
-                                        <td class="py-3 px-4">${item.cat_name}</td>
-                                        <td class="py-3 px-4">${item.supplier_name}</td>
-                                        <td class="py-3 px-4 text-right" >${formatAngka(item.item_price)}</td>
-                                        <td class="py-3 px-4 text-right">${item.qty}</td>
-                                        <td class="py-3 px-4 text-right" >${formatAngka(item.total_amount)}</td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.purch_no}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][purch_id]" value="${item.purch_id}" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.item_description}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][item_description]" value="${item.item_description}" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.cat_name}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][cat_id]" value="${item.cat_id}" />                                        
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.supplier_name}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][supplier_id]" value="${item.supplier_id}" />                                                                                
+                                        </td>
+                                        <td class="py-3 px-4 text-right" >
+                                            <input type="text" inputmode="numeric"  value="${formatAngka(item.item_price)}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                            <input type="hidden" name="details[${item.detail_id}][item_price]" class="input-harga" value="${item.item_price}" />                                        
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <input type="text" inputmode="numeric"  value="${item.qty}"  class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />                                        
+                                        </td>
+                                        <td class="py-3 px-4 text-right" >
+                                            <input type="text" inputmode="numeric"  value="${formatAngka(item.total_amount)}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                            <input type="hidden" name="details[${item.detail_id}][total_amount]" class="input-total" value="${item.total_amount}" />                                                                                
+                                        </td>
                                         <td class="py-3 px-4">
                                             <button type="button" id="btDel" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>
                                         </td>
