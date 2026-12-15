@@ -134,6 +134,8 @@ class PurchaseRequestController extends Controller
                             'tr_purchaserequisition_dt.*',
                             'tr_purchaserequisition_dt.id as detail_id', // Mencegah ID tertimpa
                             'category.cat_name as cat_name',
+                            'category.id as cat_id',
+                            'supplier.id as supplier_id',
                             'supplier.supplier_name as supplier_name'
                           )
                           ->get();
@@ -213,11 +215,8 @@ class PurchaseRequestController extends Controller
 
             DB::commit();
 
-            return response()->json([
-                'status'       => 'success',
-                'message'      => 'Data pembelian aset berhasil diperbarui!',
-                'redirect_url' => route('purchaserequest.index') // Sesuaikan nama route index Anda
-            ]);
+            return redirect()->route('purchaserequest.index')->with('success', 'Data Purchase Request berhasil diUpdate!');
+            
 
         } catch (\Exception $e) {
             DB::rollBack();

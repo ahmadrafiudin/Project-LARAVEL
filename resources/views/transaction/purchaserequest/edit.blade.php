@@ -122,7 +122,7 @@
                 </div>                 
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kategori *</label>
-                    <select id="kategori_id" name="kategori" required  
+                    <select id="kategori_id" name="kategori_id"   
                         class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454]">
                         <option value="">-- Pilih Kategori --</option>
                         @foreach ($kategoris as $id => $cat_name)
@@ -134,8 +134,8 @@
                     @error('kategori') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 </div>   
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kategori *</label>
-                    <select id="supplier_id" name="supplier" required 
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Supplier *</label>
+                    <select id="supplier_id" name="supplier_id" required 
                         class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454]">
                         <option value="">-- Pilih Supplier --</option>
                         @foreach ($suppliers as $id => $supplier_name)
