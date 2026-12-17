@@ -11,6 +11,7 @@ class PurchaseOrderDt extends Model
     protected $table = 'tr_purchaseorder_dt';
 
     protected $fillable = [
+            'po_id',
             'purch_id', 
             'item_id',
             'cat_id',

@@ -46,7 +46,9 @@ class PurchaseOrderController extends Controller
                             ->join('tr_purchaserequisition_dt','tr_purchaserequisition_dt.purch_id','=','tr_purchaserequisition_hd.id')
                             ->join('category','category.id','=','tr_purchaserequisition_dt.cat_id')
                             ->join('supplier','supplier.id','=','tr_purchaserequisition_hd.supplier_id')
+                            ->leftjoin('tr_purchaseorder_dt','tr_purchaseorder_dt.purch_id','=','tr_purchaserequisition_hd.id')
                             ->where('tr_purchaserequisition_hd.is_active',1)
+                            ->whereNull('tr_purchaseorder_dt.purch_id')
                             ->select('tr_purchaserequisition_dt.*',
                                     'supplier.id as sup_id',
                                     'supplier.supplier_name',
@@ -111,9 +113,9 @@ class PurchaseOrderController extends Controller
                     $item_amount = $item['item_price'] * $item['qty'];
                     $sekarang = now()->format('Y-m-d:H:i:s');
                     $detaildata[] = [
-                        'po_id'           => $item['po_id'],
-                        'item_id'           => $item['item_id'],
-                        'cat_id'            => $item['category_id'],
+                        'purch_id'          => $item['purch_id'],
+                        'item_id'           => $item['item_id'] ?? 0,
+                        'cat_id'            => $item['cat_id'],
                         'item_description'  => $item['item_description'],
                         'item_price'        => $item['item_price'],
                         'qty'               => $item['qty'],
@@ -153,7 +155,9 @@ class PurchaseOrderController extends Controller
                         ->join('tr_purchaserequisition_dt','tr_purchaserequisition_dt.purch_id','=','tr_purchaserequisition_hd.id')
                         ->join('category','category.id','=','tr_purchaserequisition_dt.cat_id')
                         ->join('supplier','supplier.id','=','tr_purchaserequisition_hd.supplier_id')
+                        ->leftjoin('tr_purchaseorder_dt','tr_purchaseorder_dt.purch_id','=','tr_purchaserequisition_hd.id')
                         ->where('tr_purchaserequisition_hd.is_active',1)
+                        ->whereNull('tr_purchaseorder_dt.purch_id')
                         ->orderBy('tr_purchaserequisition_hd.id','asc')
                         ->select(
                             'tr_purchaserequisition_hd.id as purch_id',

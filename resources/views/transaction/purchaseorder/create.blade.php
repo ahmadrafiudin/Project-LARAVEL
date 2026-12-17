@@ -123,7 +123,7 @@
                 </div>                                 
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Supplier *</label>
-                    <select id="supplier_id" name="supplier" onchange="GetListOrder(this)"   required 
+                    <select id="supplier_id" name="supplier_id" onchange="GetListOrder(this)"   required 
                         class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454]">
                         <option value="">-- Pilih Supplier --</option>
                         @foreach ($Suppliers as $id => $supplier_name)
@@ -325,7 +325,7 @@
                                             <input type="hidden" name="details[${item.detail_id}][item_price]" class="input-harga" value="${item.item_price}" />                                        
                                         </td>
                                         <td class="py-3 px-4 text-right">
-                                            <input type="text" inputmode="numeric"  value="${item.qty}"  class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />                                        
+                                            <input type="text" inputmode="numeric" name="details[${item.detail_id}][qty]"  value="${item.qty}"  class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />                                        
                                         </td>
                                         <td class="py-3 px-4 text-right" >
                                             <input type="text" inputmode="numeric"  value="${formatAngka(item.total_amount)}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
