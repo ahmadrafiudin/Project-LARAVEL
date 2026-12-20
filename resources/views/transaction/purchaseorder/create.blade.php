@@ -231,6 +231,15 @@
                 $('#inputGrandTotal').val(grandTotal); // <-- Wajib ada
             }
 
+            $('#tabel-produk tbody').on('change','input.perm-checkbox',function(){
+                let isChecked = $(this).is(':checked'); // langsung cek dari $(this)
+                if(!isChecked){
+                    $("#chkAll").prop("checked", false);
+                }
+
+                hitungGrandTotal(); 
+            });
+
             // 3. Hitung ulang Total Amount otomatis saat Unit Price atau Qty diketik/diubah
             $('#tabel-produk tbody').on('input', '.input-harga-display, .input-qty', function() {
                 let row   = $(this).closest('tr');
@@ -301,7 +310,7 @@
                                 rows += `
                                     <tr class="border-b border-slate-200 hover:bg-slate-50 text-sm">
                                         <td class="py-3 px-4">
-                                            <input type="checkbox" id="chk_${item.detail_id}" value="${item.detail_id}"  
+                                            <input type="checkbox" name="details[${item.detail_id}][is_checked]"  id="chk_${item.detail_id}" value="${item.detail_id}"  
                                                 class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
                                         </td>
                                         <td class="py-3 px-4">
@@ -329,7 +338,7 @@
                                         </td>
                                         <td class="py-3 px-4 text-right" >
                                             <input type="text" inputmode="numeric"  value="${formatAngka(item.total_amount)}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
-                                            <input type="hidden" name="details[${item.detail_id}][total_amount]" class="input-total" value="${item.total_amount}" />                                                                                
+                                            <input type="hidden" name="details[${item.detail_id}][item_amount]" class="input-total" value="${item.total_amount}" />                                                                                
                                         </td>
                                         <td class="py-3 px-4">
                                             <button type="button" id="btDel" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>

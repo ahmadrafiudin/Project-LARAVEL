@@ -109,8 +109,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Purchase No *</label>
-                    <input type="text" name="po_no" value="{{ old('po_no',$PurchaseOrderHd->purch_no) }}" placeholder="Contoh: 2612PUR000001" disabled required
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">PO No *</label>
+                    <input type="text" name="po_no" value="{{ old('po_no',$PurchaseOrderHd->po_no) }}" placeholder="Contoh: 2612PO000001" readonly required
                            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454] focus:ring-2 focus:ring-yellow-400/50">
                     @error('po_no') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 </div> 
@@ -122,11 +122,11 @@
                 </div>                                    
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Supplier *</label>
-                    <select id="supplier_id" name="supplier_id" required 
+                    <select id="supplier_id" name="supplier_id" onchange="GetListOrder(this)"  required 
                         class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454]">
                         <option value="">-- Pilih Supplier --</option>
                         @foreach ($suppliers as $id => $supplier_name)
-                            <option value="{{ $id }}" {{ old('supplier_id', $PurchaseRequestHd->supplier_id) == $id ? 'selected' : '' }}>
+                            <option value="{{ $id }}" {{ old('supplier_id', $PurchaseOrderHd->supplier_id) == $id ? 'selected' : '' }}>
                                 {{ $supplier_name }}
                             </option>
                         @endforeach
@@ -134,17 +134,16 @@
                     @error('supplier') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 </div>             
             </div>            
-            <div class="pt-3 flex items-center space-x-3 border-t border-slate-100">
-                <button id="btAddList" type="button" onclick="AddRowList()"
-                        class="px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-yellow-400 text-xs font-bold tracking-wider rounded-lg shadow transition">
-                    Add List
-                </button>
-            </div>
             <div class="grid grid-cols-1">
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">List Purchase Detail</label>
                 <table id="tabel-produk" class="w-full text-sm text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4">
+                                <input type="checkbox" name="chkAll" id="chkAll" onclick="toggleAllAssets(this)" checked
+                                    class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"/>
+                            </th>
+                            <th class="py-3 px-4">Purchase No</th>
                             <th class="py-3 px-4 rounded-tl-md">Nama Produk</th>
                             <th class="py-3 px-4">Kategori</th>
                             <th class="py-3 px-4">Supplier</th>
@@ -154,46 +153,61 @@
                             <th class="py-3 px-4 text-center rounded-tr-md">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                    <tbody id="bdy_listorder" class="divide-y divide-slate-200 text-slate-700">
                         <!-- Data akan ditambahkan lewat JavaScript -->
-                         @forelse ($PurchaseDetail as $index => $item)
+                         @forelse ($PurchaseOrderDetail as $index => $item)
                             @php
+                                $purch_id = old('details.' . $item->detail_id . '.purch_id' , $item->purch_id);
+                                $purch_no = old('details.' . $item->detail_id . '.purch_no' , $item->purch_no);
+
+                                $item_desc = old('details.' . $item->detail_id . '.item_description', $item->item_description);
                                 $cat_name =  old('details.' . $item->detail_id . '.cat_id', $item->cat_name);                                
                                 $cat_id =  old('details.' . $item->detail_id . '.cat_id', $item->cat_id);                                
                                 $supplier_name =  old('details.' . $item->detail_id . '.supplier_id', $item->supplier_name);
                                 $supplier_id =  old('details.' . $item->detail_id . '.supplier_id', $item->supplier_id);
 
-                                $unitPrice = old('details.' . $item->detail_id . '.item_price' , $item->item_price );
+                                $ItemPrice = old('details.' . $item->detail_id . '.item_price' , $item->item_price );
                                 $qty = old('details.' .  $item->detail_id . '.qty' , $item->qty);
                                 $itemamount = old('details.' . $item->detail_id . '.item_amount' , $item->item_amount );
                             @endphp
-                            <tr>
-                                <td>
-                                    <input type="text" name="details[{{$item->detail_id}}][item_description]" 
-                                        value="{{ old('details.' . $item->detail_id . '.item_description' , $item->item_description ?? '') }}" 
-                                        class="w-full min-w-[160px] px-2.5 py-1.5 border border-slate-300 rounded-md text-sm" required />
+                            <tr class="border-b border-slate-200 hover:bg-slate-50 text-sm">
+                                <td class="py-3 px-4">
+                                    <input type="checkbox" name="details[{{$item->detail_id}}][is_checked]"  
+                                           id="chk_{{$item->detail_id}}"  
+                                           {{ !empty($item->detail_id) ? 'checked' : '' }}
+                                        class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
                                 </td>
-                                <td>
-                                    <span class="font-medium text-slate-700">{{ $cat_name }}</span>
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][category_id]" value="{{ $cat_id }}" /> 
+                                <td class="py-3 px-4">
+                                    <span class="font-medium text-slate-700">{{$purch_no}}</span>
+                                    <input type="hidden" name="details[{{$item->detail_id}}][purch_id]" value="{{$purch_id}}" />
                                 </td>
-                                <td>
-                                    <span class="font-medium text-slate-700">{{ $supplier_name }}</span>
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][supplier_id]" value="{{ $supplier_id }}" />
+                                <td class="py-3 px-4">
+                                    <span class="font-medium text-slate-700">{{$item_desc}}</span>
+                                    <input type="hidden" name="details[{{$item->detail_id}}][item_description]" value="{{$item_desc}}" />
                                 </td>
-                                <td>
-                                    <input type="text" inputmode="numeric"  value="{{ is_numeric($unitPrice) ? number_format((float) $unitPrice, 0, ',', '.') : '' }}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][item_price]" class="input-harga" value="{{ $unitPrice }}" />
+                                <td class="py-3 px-4">
+                                    <span class="font-medium text-slate-700">{{$cat_name}}</span>
+                                    <input type="hidden" name="details[{{$item->detail_id}}][cat_id]" value="{{$cat_id}}" />                                        
                                 </td>
-                                <td>
-                                    <input type="number" name="details[{{ $item->detail_id }}][qty]" value="{{ $qty }}" min="1" class="input-qty w-20 px-2 py-1 border border-slate-300 rounded text-sm text-center" required />
+                                <td class="py-3 px-4">
+                                    <span class="font-medium text-slate-700">{{$supplier_name}}</span>
+                                    <input type="hidden" name="details[{{$item->detail_id}}][supplier_id]" value="{{$supplier_id}}" />                                                                                
                                 </td>
-                                <td>
-                                    <span class="label-total font-semibold text-slate-700">{{ is_numeric($itemamount) ? number_format((float) $itemamount, 0, ',', '.') : '' }}</span>
-                                    <input type="hidden" name="details[{{ $item->detail_id }}][item_amount]" class="input-total" value="{{ $itemamount }}" />
+                                <td class="py-3 px-4 text-right" >
+                                    <input type="text" inputmode="numeric"  value="{{ is_numeric($ItemPrice) ? number_format((float) $ItemPrice, 0, ',', '.') : '' }}"    
+                                            class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                    <input type="hidden" name="details[{{$item->detail_id}}][item_price]" class="input-harga" value="{{$ItemPrice}}" />                                        
                                 </td>
-                                <td>
-                                    <button type="button" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>
+                                <td class="py-3 px-4 text-right">
+                                    <input type="text" inputmode="numeric" name="details[{{$item->detail_id}}][qty]"  value="{{$qty}}"  class="w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />                                        
+                                </td>
+                                <td class="py-3 px-4 text-right" >
+                                    <input type="text" inputmode="numeric"  value="{{ is_numeric($itemamount) ? number_format((float) $itemamount, 0, ',', '.') : '' }}"    
+                                            class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                    <input type="hidden" name="details[{{$item->detail_id}}][item_amount]" class="input-total" value="{{$itemamount}}" />                                                                                
+                                </td>
+                                <td class="py-3 px-4">
+                                    <button type="button" id="btDel" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>
                                 </td>
                             </tr>
                          @empty
@@ -206,14 +220,14 @@
                     </tbody>
                     <tfoot>
                         @php
-                            $grandTotal = old('total_amount' , $PurchaseRequestHd->total_amount);
+                            $total_amount = old('total_amount' , $PurchaseOrderHd->total_amount);
                         @endphp
                         <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
-                            <th colspan="5" class="py-3 px-4 text-right">Grand Total</th>
-                            <th  class="font-semibold text-slate-700">
-                                <span id="totalAmount">{{ is_numeric($grandTotal) ? number_format((float) $grandTotal, 0, ',', '.') : '' }}</span>
+                            <th colspan="7" class="py-3 px-4 text-right">Grand Total</th>
+                            <th  class="font-semibold text-slate-700 text-right">
+                                <span id="totalAmount">{{ is_numeric($total_amount) ? number_format((float) $total_amount, 0, ',', '.') : '' }}</span>
                                 <!-- Atribut name="total_amount" wajib ada agar dibaca Controller -->
-                                <input type="hidden" name="total_amount" id="inputGrandTotal" value="{{ $grandTotal }}" />
+                                <input type="hidden" name="total_amount" id="inputGrandTotal" value="{{ $total_amount }}" />
                             </th>
                             <th></th>
                         </tr>
@@ -239,68 +253,41 @@
             let rowIndex = 0;
         
             // 1. Inisialisasi DataTable
-            let table = $('#tabel-produk').DataTable({
-                // Opsi tambahan jika diperlukan
-                columnDefs: [
-                    { orderable: false, targets: 6 } // Matikan sorting di kolom Action
-                ]
-            });
-
-            // 2. Fungsi untuk menambah satu baris baru
-            window.tambahBarisProduk = function(data={}) {
-            // function tambahBarisProduk (data) {
-                let unitPrice   = parseFloat(data.unitPrice) || 0;
-                // Hitung total otomatis jika belum dihitung
-                let totalAmount = data.unitPrice * data.qty;
-                // Format angka ke Rupiah (opsional, agar tampilan rapi)
-                let formatAngka = (angka) => new Intl.NumberFormat('id-ID').format(angka);
-
-                let kategoriId   = $('#kategori_id').val();
-                let kategoriNama = $('#kategori_id option:selected').text().trim();
-                
-                let supplierId   = $('#supplier_id').val();
-                let supplierNama = $('#supplier_id option:selected').text().trim();
-
-                let idx = rowIndex++; 
-
-                // Tambahkan baris ke DataTable
-                table.row.add([
-                    `<input type="text" name="details[${idx}][item_description]" value="${data.namaProduk || ''}" class="w-full min-w-[160px] px-2.5 py-1.5 border border-slate-300 rounded-md text-sm" required />
-                     <input type="hidden" name="details[${idx}][item_id]" value="${data.itemId || 0}" /> `,
-                    `<span class="font-medium text-slate-700">${kategoriNama}</span>
-                     <input type="hidden" name="details[${idx}][category_id]" value="${kategoriId}" /> `,
-                    `<span class="font-medium text-slate-700">${supplierNama}</span>
-                     <input type="hidden" name="details[${idx}][supplier_id]" value="${supplierId}" /> `,
-                    `<input type="text" inputmode="numeric"  value="${formatAngka(unitPrice)}"  class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
-                     <input type="hidden" name="details[${idx}][item_price]" class="input-harga" value="${unitPrice}" />`,
-                    `<input type="number" name="details[${idx}][qty]" value="${data.qty}" min="1" class="input-qty w-20 px-2 py-1 border border-slate-300 rounded text-sm text-center" required />`,
-                    `<span class="label-total font-semibold text-slate-700">${formatAngka(totalAmount)}</span>
-                     <input type="hidden" name="details[${idx}][item_amount]" class="input-total" value="${formatAngka(totalAmount)}">`,
-                    `<button type="button" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>`
-                ]).draw(false); // draw(false) agar posisi halaman (pagination) tidak ter-reset
-            
-                hitungGrandTotal(); 
-            };
-
-            window.AddRowList = function() {
-                let itemBaru = {
-                    namaProduk: $('#description').val(), // atau teks dari <select>
-                    kategori: $('#kategori_id option:selected').text().trim(),
-                    supplier: $('#supplier_nama').val(),
-                    unitPrice: parseFloat($('#unit_price').val()) || 0,
-                    qty: parseInt($('#qty').val()) || 1
-                };
-
-                tambahBarisProduk(itemBaru);
-            }
+            // let table = $('#tabel-produk').DataTable({
+            //     // Opsi tambahan jika diperlukan
+            //     columnDefs: [
+            //         { orderable: false, targets: 6 } // Matikan sorting di kolom Action
+            //     ]
+            // });
 
             window.hitungGrandTotal = function() {
                 let grandTotal = 0;
+                // // let table = $('#tabel-produk').DataTable();
 
-                // Gunakan table.rows().nodes() agar semua baris tetap terhitung meski berbeda halaman pagination
-                table.rows().nodes().each(function(rowNode) {
-                    let val = parseFloat($(rowNode).find('.input-total').val()) || 0;
-                    grandTotal += val;
+                // // // Gunakan table.rows().nodes() agar semua baris tetap terhitung meski berbeda halaman pagination
+                // // table.rows().nodes().each(function(rowNode) {
+                // //     let val = parseFloat($(rowNode).find('.input-total').val()) || 0;
+                // //     grandTotal += val;
+                // // });
+
+                $('#bdy_listorder tr').each(function() {
+                    let isChecked = $(this).find('.perm-checkbox').is(':checked');
+
+                    if (isChecked) {
+                        // Ambil nilai dari .input-total JIKA ADA, jika tidak ada ambil teks dari kolom ke-8 (index 7)
+                        let inputVal = $(this).find('.input-total').val();
+                        let val = 0;
+
+                        if (inputVal !== undefined && inputVal !== '') {
+                            val = parseFloat(inputVal) || 0;
+                        } else {
+                            // Ambil teks dari kolom TOTAL AMOUNT (kolom indeks ke-7), lalu hapus titik pemisah ribuan
+                            let textAmount = $(this).find('td').eq(7).text().replace(/\./g, '').replace(/,/g, '.').trim();
+                            val = parseFloat(textAmount) || 0;
+                        }
+
+                        grandTotal += val;
+                    }
                 });
 
                 let formattedGrandTotal = new Intl.NumberFormat('id-ID').format(grandTotal);
@@ -308,8 +295,19 @@
                 $('#inputGrandTotal').val(grandTotal); // <-- Wajib ada
             }
 
+
+            $('#tabel-produk tbody').on('change','input.perm-checkbox',function(){
+                let isChecked = $(this).is(':checked'); // langsung cek dari $(this)
+                if(!isChecked){
+                    $("#chkAll").prop("checked", false);
+                }
+
+                hitungGrandTotal(); 
+            });
+
             // 3. Hitung ulang Total Amount otomatis saat Unit Price atau Qty diketik/diubah
-            $('#tabel-produk tbody').on('input', '.input-harga-display, .input-qty', function() {
+            $('#tabel-produk tbody').on('input', '.input-harga-display', function() {
+
                 let row   = $(this).closest('tr');
 
                 let rawHarga = row.find('.input-harga-display').val().replace(/[^0-9]/g, '');
@@ -332,6 +330,8 @@
 
             // 3. Event listener untuk tombol Hapus pada kolom Action
             $('#tabel-produk tbody').on('click', '.btn-hapus', function() {
+                let table = $('#tabel-produk').DataTable();
+
                 table
                     .row($(this).parents('tr'))
                     .remove()
@@ -339,6 +339,113 @@
 
                     hitungGrandTotal(); 
             });
+
+            window.GetListOrder = function(){
+                const tbody = document.getElementById("bdy_listorder");
+                let supplier_selected = document.getElementById("supplier_id").value;
+
+                $('#totalAmount').text(0);
+                $('#inputGrandTotal').val(0); 
+                $('#chkAll').prop('checked', false);
+
+                if(!supplier_selected){
+                    tbody.innerHTML = "";
+                    return
+                }
+                tbody.innerHTML = `<tr>
+                                    <td colspan="9" class="py-4 px-4 text-center text-sm text-slate-500">
+                                        Memuat data...
+                                    </td>
+                                </tr>`;
+
+                fetch(`/get-purchaseorder/${encodeURIComponent(supplier_selected)}`)
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.status === 'success') {
+                            if (!result.data || result.data.length === 0) {
+                                    tbody.innerHTML = `
+                                        <tr>
+                                            <td colspan="9" class="py-4 px-4 text-center text-sm text-slate-500">
+                                                Tidak ada data aset untuk kategori ini.
+                                            </td>
+                                        </tr>`;
+                                return;
+                            }
+                            const formatAngka = (angka) => new Intl.NumberFormat('id-ID').format(angka ?? 0);
+
+                            let rows = "";
+                            result.data.forEach(item => {
+                                rows += `
+                                    <tr class="border-b border-slate-200 hover:bg-slate-50 text-sm">
+                                        <td class="py-3 px-4">
+                                            <input type="checkbox" id="chk_${item.detail_id}" 
+                                                name="details[${item.detail_id}][is_checked]"
+                                                value="${item.detail_id}"  
+                                                class="perm-checkbox w-3 h-3 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.purch_no}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][purch_id]" value="${item.purch_id}" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.item_description}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][item_description]" value="${item.item_description}" />
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.cat_name}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][cat_id]" value="${item.cat_id}" />                                        
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="font-medium text-slate-700">${item.supplier_name}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][supplier_id]" value="${item.supplier_id}" />                                                                                
+                                        </td>
+                                        <td class="py-3 px-4 text-right" >
+                                            <input type="text" inputmode="numeric"  value="${formatAngka(item.item_price)}"    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                            <input type="hidden" name="details[${item.detail_id}][item_price]" class="input-harga" value="${item.item_price}" />                                        
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <input type="text" inputmode="numeric" name="details[${item.detail_id}][qty]"  value="${item.qty}"  class=" w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />                                        
+                                        </td>
+                                        <td class="py-3 px-4 text-right" >
+                                            <input type="text" inputmode="numeric"  value="${formatAngka(item.total_amount)}"    
+                                                    class="input-harga-display w-36 min-w-[140px] px-2 py-1 border border-slate-300 rounded text-sm text-right" required />
+                                            <input type="hidden" name="details[${item.detail_id}][item_amount]" class="input-total" value="${item.total_amount}" />                                                                                
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button type="button" id="btDel" class="btn-hapus px-2.5 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Hapus</button>
+                                        </td>
+                                    </tr>`;
+                            });
+                            tbody.innerHTML = rows;
+                        } else {
+                            tbody.innerHTML = `
+                                <tr>
+                                    <td colspan="9" class="py-4 px-4 text-center text-sm text-red-500">
+                                        ${result.message || 'Gagal memuat data.'}
+                                    </td>
+                                </tr>`;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="9" class="py-4 px-4 text-center text-sm text-red-500">
+                                    Terjadi kesalahan koneksi ke server.
+                                </td>
+                            </tr>`;
+                    });
+
+            }
+
+            window.toggleAllAssets = function(source) {
+                const checkboxes = document.querySelectorAll("#bdy_listorder input[type='checkbox']");
+                checkboxes.forEach(cb => {
+                    cb.checked = source.checked;
+                    cb.dispatchEvent(new Event('change'));
+                });
+                hitungGrandTotal();
+            }
 
          });
     </script>
