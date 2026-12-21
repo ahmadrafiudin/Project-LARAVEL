@@ -79,7 +79,7 @@
     <x-slot name="header">
         <h2 class="text-xl font-extrabold text-[#031026] flex items-center">
             <span class="w-2 h-6 bg-yellow-400 mr-3 rounded-sm"></span>
-            Tambah Data Purchase Order Baru
+            Tambah Data Payment Request Baru
         </h2>
         <a href="{{ route('paymentrequest.index') }}" class="text-xs font-bold text-[#082454] hover:underline">
             ← Kembali ke Daftar
@@ -135,8 +135,10 @@
                 </div>  
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Invoice Amount *</label>
-                    <input type="numeric" name="invoice_amount" value="{{ old('invoice_amount') }}" placeholder="Contoh: 100.000" required
-                           class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#082454] focus:ring-2 focus:ring-yellow-400/50">
+                    <input type="numeric" name="invoice_amount" 
+                            value="{{ old('invoice_amount', isset($PaymentRequestHd) ? number_format($PaymentRequestHd->invoice_amount, 2, '.', ',') : '') }}" 
+                            placeholder="Contoh: 100.000" required
+                           class="currency-input w-full pl-10 pr-3.5 py-2 text-sm text-right border border-slate-300 rounded-lg focus:outline-none">
                     @error('invoice_amount') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 </div>  
                 <div>
@@ -187,7 +189,7 @@
 
             <div class="pt-3 flex items-center space-x-3 border-t border-slate-100">
                 <button type="submit" class="px-6 py-2.5 bg-[#031026] hover:bg-[#0a2963] text-yellow-400 text-xs font-bold uppercase tracking-wider rounded-lg shadow transition">
-                    Simpan Data Menu
+                    Simpan Data
                 </button>
                 <a href="{{ route('paymentrequest.index') }}" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold uppercase rounded-lg">
                     Batal
@@ -416,8 +418,9 @@
                                 rows += `
                                     <tr class="border-b border-slate-200 hover:bg-slate-50 text-sm">
                                         <td class="py-3 px-4">
-                                            <span class="font-medium text-slate-700">${item.purch_no}</span>
-                                            <input type="hidden" name="details[${item.detail_id}][purch_id]" value="${item.purch_id}" />
+                                            <span class="font-medium text-slate-700">${item.po_no}</span>
+                                            <input type="hidden" name="details[${item.detail_id}][po_no]" value="${item.po_no}" />
+                                            <input type="hidden" name="details[${item.detail_id}][po_id]" value="${item.po_id}" />
                                         </td>
                                         <td class="py-3 px-4">
                                             <span class="font-medium text-slate-700">${item.item_description}</span>

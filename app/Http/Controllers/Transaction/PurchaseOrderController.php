@@ -25,8 +25,9 @@ class PurchaseOrderController extends Controller
         if($request->filled("search"))
         {
             $search = $request->search;
-            $query = $query->where("search","like","%". $search ."%")
-                            ->orWhere("","like","%". $search ."%");
+            $query = $query->where("po_no","like","%". $search ."%")
+                            ->orWhere("description","like","%". $search ."%");
+
         }
         $PurchaseOrders = $query->orderBy("created_at","desc")
                             ->paginate(25)
@@ -321,14 +322,15 @@ class PurchaseOrderController extends Controller
                         ->orderBy('tr_purchaseorder_hd.id','asc')
                         ->select(
                             'tr_purchaseorder_hd.id as po_id',
+                            'tr_purchaseorder_hd.po_no',
                             'tr_purchaseorder_hd.total_amount as grandTotal',
-                            'tr_purchaserequisition_hd.id as purch_id',
-                            'tr_purchaserequisition_hd.purch_no',
                             'tr_purchaseorder_dt.id as detail_id',
                             'tr_purchaseorder_dt.item_description',
                             'tr_purchaseorder_dt.item_price',
                             'tr_purchaseorder_dt.qty',
                             'tr_purchaseorder_dt.item_amount as total_amount',
+                            'tr_purchaserequisition_hd.id as purch_id',
+                            'tr_purchaserequisition_hd.purch_no',
                             'category.id as cat_id',
                             'category.cat_name',
                             'supplier.id as supplier_id',
