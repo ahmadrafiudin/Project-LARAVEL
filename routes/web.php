@@ -9,6 +9,7 @@ use App\http\Controllers\Administration\userprofileController;
 use App\Http\Controllers\Transaction\PurchaseRequestController;
 use App\Http\Controllers\Transaction\PurchaseOrderController;
 use App\Http\Controllers\Transaction\PaymentRequestController;
+use App\Http\Controllers\Transaction\ReceiveOrderController;
 
 
 Route::get('/', function () {
@@ -48,6 +49,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/get-listorderPO/{PO}', [PurchaseOrderController::class, 'getListOrderbyPO'])->name('Order.byPO');
 
     Route::resource('transaction/paymentrequest', PaymentRequestController::class)->names('paymentrequest');
+
+    Route::resource('transaction/receiveorder', ReceiveOrderController::class)->names('receiveorder');
+
 
 
 });
